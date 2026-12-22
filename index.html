@@ -3,115 +3,485 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DI 위반사항 퀴즈</title>
+<title>DI 위반사항 퀴즈 · Data Integrity ALCOA+</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.min.css">
 <style>
-  :root{--navy:#0f2a4a;--blue:#2563eb;--blue2:#1d4ed8;--bg:#f1f5f9;--card:#fff;--line:#e2e8f0;--muted:#64748b;--ok:#16a34a;--ng:#dc2626;--warn:#d97706}
+  :root{
+    --navy:#0b1830;--navy2:#172d54;
+    --accent:#2563eb;--accent2:#1d4ed8;--indigo:#4f46e5;
+    --bg:#f4f6fb;--card:#ffffff;--surface:#f8fafc;
+    --line:#e2e8f0;--line2:#cbd5e1;
+    --ink:#0f172a;--ink2:#334155;--muted:#64748b;
+    --ok:#15803d;--ok-bg:#f0fdf4;--ok-bd:#86efac;
+    --ng:#b91c1c;--ng-bg:#fef2f2;--ng-bd:#fca5a5;
+    --warn:#b45309;--warn-bg:#fffbeb;--warn-bd:#fcd34d;
+    --shadow-sm:0 1px 2px rgba(15,23,42,.04),0 2px 8px rgba(15,23,42,.04);
+    --shadow-md:0 8px 28px rgba(15,23,42,.07),0 2px 6px rgba(15,23,42,.04);
+    --r:18px;
+  }
   *{box-sizing:border-box}
-  body{margin:0;font-family:"Pretendard","Segoe UI","Malgun Gothic",sans-serif;background:var(--bg);color:#0f172a;line-height:1.55}
-  header{background:linear-gradient(135deg,#0f2a4a,#1e4e8c);color:#fff;padding:22px 24px;position:sticky;top:0;z-index:10;box-shadow:0 2px 12px #0003}
-  .hwrap{max-width:920px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:16px}
-  header h1{margin:0;font-size:19px;letter-spacing:-.3px}
-  header small{opacity:.75;font-weight:400;display:block;font-size:12px;margin-top:2px}
-  .prog{flex:1;max-width:260px;height:8px;background:#ffffff30;border-radius:99px;overflow:hidden;display:none}
-  .prog i{display:block;height:100%;width:0;background:#60a5fa;transition:width .3s}
-  main{max-width:920px;margin:28px auto;padding:0 16px 60px}
-  .card{background:var(--card);border-radius:16px;padding:24px;margin-bottom:22px;box-shadow:0 4px 18px #0f172a0f;border:1px solid var(--line)}
-  .hero{text-align:center;padding:40px 24px}
-  .hero h2{margin:0 0 8px;font-size:26px}
-  .hero p{color:var(--muted);margin:0 0 22px}
-  input[type=text]{width:100%;max-width:340px;padding:13px 16px;border:1.5px solid var(--line);border-radius:12px;font:inherit;transition:.2s}
-  input[type=text]:focus,textarea:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 4px #2563eb22}
-  textarea{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;font:inherit;resize:vertical;transition:.2s}
-  button{background:var(--blue);color:#fff;border:0;padding:13px 26px;border-radius:12px;font:600 15px inherit;cursor:pointer;transition:.15s;margin:4px}
-  button:hover{background:var(--blue2);transform:translateY(-1px)}
-  button.sub{background:#e2e8f0;color:#334155}button.sub:hover{background:#cbd5e1}
-  .qhead{display:flex;align-items:center;gap:12px;margin-bottom:12px}
-  .badge{background:var(--navy);color:#fff;border-radius:10px;padding:4px 12px;font-weight:700;font-size:13px}
-  .qhead h3{margin:0;font-size:17px}
-  .imgbox{background:#0f172a;border-radius:12px;overflow:hidden;cursor:zoom-in;margin:6px 0 16px}
-  .imgbox img{width:100%;display:block;max-height:480px;object-fit:contain}
-  .lbl{font-weight:700;font-size:14px;margin:14px 0 8px;display:block}
-  .lbl span{font-weight:400;color:var(--muted);font-size:12px;margin-left:6px}
-  .opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
-  .opts label{position:relative;display:block;cursor:pointer}
-  .opts input{position:absolute;opacity:0}
-  .opts span{display:block;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;font-size:14px;background:#f8fafc;transition:.15s}
-  .opts label:hover span{border-color:#93c5fd}
-  .opts input:checked+span{background:#dbeafe;border-color:var(--blue);color:#1e3a8a;font-weight:600}
-  .opts input:disabled+span{cursor:default}
-  .opts .right span{background:#dcfce7;border-color:var(--ok);color:#166534}
-  .opts .miss span{background:#fef3c7;border-color:var(--warn);border-style:dashed}
-  .opts .wrong span{background:#fee2e2;border-color:var(--ng);color:#991b1b}
-  .result{margin-top:16px;padding:14px 16px;border-radius:12px;background:#f8fafc;border-left:5px solid var(--blue);font-size:14px}
-  .tag{display:inline-block;padding:2px 10px;border-radius:99px;font-weight:700;font-size:12px;color:#fff;margin-right:6px}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;
+    background:
+      radial-gradient(900px 420px at 10% -5%, rgba(37,99,235,.08), transparent 60%),
+      radial-gradient(800px 400px at 95% 0%, rgba(79,70,229,.07), transparent 60%),
+      var(--bg);
+    color:var(--ink);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+
+  /* Header */
+  header{
+    position:sticky;top:0;z-index:20;
+    background:rgba(11,24,48,.92);
+    backdrop-filter:blur(12px);
+    -webkit-backdrop-filter:blur(12px);
+    color:#fff;
+    border-bottom:1px solid rgba(255,255,255,.08);
+    padding:14px 20px;
+  }
+  .hwrap{max-width:960px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{
+    width:38px;height:38px;border-radius:11px;
+    background:linear-gradient(135deg,#3b82f6,#6366f1);
+    display:grid;place-items:center;font-weight:800;font-size:14px;letter-spacing:-.5px;
+    box-shadow:0 4px 12px rgba(59,130,246,.35);flex-shrink:0;
+  }
+  header h1{margin:0;font-size:17px;font-weight:700;letter-spacing:-.3px;line-height:1.25}
+  header small{color:#94a3b8;font-weight:500;display:block;font-size:12px;margin-top:1px}
+  .prog-wrap{display:none;align-items:center;gap:10px;min-width:190px;max-width:260px;flex:1;justify-content:flex-end}
+  .prog-txt{font-size:12px;font-weight:600;color:#cbd5e1;white-space:nowrap}
+  .prog{flex:1;height:7px;background:rgba(255,255,255,.15);border-radius:99px;overflow:hidden}
+  .prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#60a5fa,#818cf8);border-radius:99px;transition:width .35s cubic-bezier(.4,0,.2,1)}
+
+  /* Layout */
+  main{max-width:960px;margin:32px auto;padding:0 18px 80px}
+  .card{
+    background:var(--card);
+    border-radius:var(--r);
+    padding:28px;
+    margin-bottom:24px;
+    box-shadow:var(--shadow-sm);
+    border:1px solid var(--line);
+    transition:box-shadow .2s ease;
+  }
+
+  /* Hero */
+  .hero{
+    text-align:center;
+    padding:52px 32px 44px;
+    box-shadow:var(--shadow-md);
+    position:relative;overflow:hidden;
+  }
+  .hero::before{
+    content:"";position:absolute;inset:0 0 auto 0;height:4px;
+    background:linear-gradient(90deg,#2563eb,#6366f1,#0ea5e9);
+  }
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:5px 13px;border-radius:99px;
+    background:#eff6ff;color:#1d4ed8;border:1px solid #dbeafe;
+    font-size:12px;font-weight:700;letter-spacing:.3px;margin-bottom:16px;
+  }
+  .hero h2{margin:0 0 10px;font-size:30px;font-weight:800;letter-spacing:-.7px;color:var(--navy)}
+  .hero p{color:var(--muted);margin:0 auto 26px;max-width:540px;font-size:15px}
+  .meta-row{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-bottom:30px}
+  .meta-chip{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:7px 14px;border-radius:10px;background:var(--surface);border:1px solid var(--line);
+    font-size:13px;font-weight:600;color:var(--ink2);
+  }
+  .start-form{display:flex;flex-direction:column;align-items:center;gap:12px;max-width:380px;margin:0 auto}
+  input[type=text]{
+    width:100%;padding:14px 16px;border:1.5px solid var(--line2);border-radius:12px;
+    font:500 15px inherit;color:var(--ink);background:#fff;transition:.2s;
+  }
+  input[type=text]::placeholder,textarea::placeholder{color:#94a3b8;font-weight:400}
+  input[type=text]:focus,textarea:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 4px rgba(37,99,235,.14)}
+  textarea{
+    width:100%;padding:13px 15px;border:1.5px solid var(--line);border-radius:12px;
+    font:400 14px/1.6 inherit;color:var(--ink);background:var(--surface);resize:vertical;transition:.2s;
+  }
+  textarea:focus{background:#fff}
+  textarea:disabled{opacity:.85;background:#f1f5f9;cursor:default}
+
+  .btn-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;width:100%}
+  button{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    background:linear-gradient(135deg,var(--accent),var(--indigo));
+    color:#fff;border:0;padding:13px 26px;border-radius:12px;
+    font:600 15px inherit;cursor:pointer;transition:.18s ease;
+    box-shadow:0 4px 12px rgba(37,99,235,.24);
+  }
+  button:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(37,99,235,.32);filter:brightness(1.04)}
+  button:active{transform:translateY(0)}
+  button.sub{
+    background:#fff;color:var(--ink2);border:1.5px solid var(--line2);box-shadow:none;
+  }
+  button.sub:hover{background:var(--surface);border-color:#94a3b8;box-shadow:none;filter:none}
+  button.lg{padding:15px 38px;font-size:16px;border-radius:14px}
+
+  /* Question Card */
+  .qhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+  .qhead-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .badge{
+    background:var(--navy);color:#fff;border-radius:9px;
+    padding:4px 11px;font-weight:700;font-size:12.5px;letter-spacing:.2px;
+  }
+  .cat{
+    background:#eef2ff;color:#4338ca;border:1px solid #e0e7ff;
+    border-radius:99px;padding:3px 10px;font-size:12px;font-weight:600;
+  }
+  .qhead h3{margin:0;font-size:18px;font-weight:700;letter-spacing:-.3px;color:var(--navy)}
+
+  .imgbox{
+    position:relative;background:#0b1220;border-radius:14px;overflow:hidden;
+    cursor:zoom-in;margin:4px 0 20px;border:1px solid #1e293b;
+  }
+  .imgbox img{width:100%;display:block;max-height:500px;object-fit:contain;transition:transform .25s ease}
+  .imgbox:hover img{transform:scale(1.01)}
+  .zoom-hint{
+    position:absolute;right:12px;bottom:12px;
+    background:rgba(15,23,42,.78);backdrop-filter:blur(6px);
+    color:#f8fafc;font-size:12px;font-weight:600;
+    padding:6px 12px;border-radius:99px;border:1px solid rgba(255,255,255,.15);
+    pointer-events:none;transition:.2s;
+  }
+  .imgbox:hover .zoom-hint{background:rgba(37,99,235,.9)}
+
+  .lbl{
+    font-weight:700;font-size:14px;color:var(--ink);
+    margin:18px 0 10px;display:flex;align-items:baseline;gap:8px;
+  }
+  .lbl span{font-weight:500;color:var(--muted);font-size:12.5px}
+
+  /* Option Cards */
+  .opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+  .opts label{position:relative;display:block;cursor:pointer;user-select:none}
+  .opts input{position:absolute;opacity:0;pointer-events:none}
+  .opt-box{
+    display:flex;align-items:center;gap:10px;
+    padding:11px 13px;border:1.5px solid var(--line);border-radius:12px;
+    background:var(--surface);transition:.15s ease;height:100%;
+  }
+  .chk{
+    width:18px;height:18px;border-radius:6px;border:1.5px solid var(--line2);
+    background:#fff;flex-shrink:0;display:grid;place-items:center;
+    font-size:11px;font-weight:800;color:transparent;transition:.15s;
+  }
+  .opt-txt{display:flex;flex-direction:column;line-height:1.25}
+  .opt-en{font-size:13.5px;font-weight:700;color:var(--ink)}
+  .opt-ko{font-size:12px;color:var(--muted);margin-top:2px}
+  .opts label:hover .opt-box{border-color:#93c5fd;background:#fff}
+  .opts input:checked+.opt-box{background:#eff6ff;border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+  .opts input:checked+.opt-box .chk{background:var(--accent);border-color:var(--accent);color:#fff}
+  .opts input:checked+.opt-box .opt-en{color:#1e3a8a}
+  .opts input:disabled+.opt-box{cursor:default}
+
+  /* Graded States */
+  .opts .right .opt-box{background:var(--ok-bg);border-color:var(--ok-bd);box-shadow:none}
+  .opts .right .chk{background:var(--ok);border-color:var(--ok);color:#fff}
+  .opts .right .opt-en{color:#14532d}
+  .opts .wrong .opt-box{background:var(--ng-bg);border-color:var(--ng-bd);box-shadow:none}
+  .opts .wrong .chk{background:var(--ng);border-color:var(--ng);color:#fff}
+  .opts .wrong .opt-en{color:#7f1d1d}
+  .opts .miss .opt-box{background:var(--warn-bg);border-color:var(--warn-bd);border-style:dashed;box-shadow:none}
+  .opts .miss .chk{background:var(--warn);border-color:var(--warn);color:#fff}
+  .opts .miss .opt-en{color:#78350f}
+
+  /* Detailed Result Panel */
+  .result{
+    margin-top:22px;border-radius:14px;background:#fff;
+    border:1px solid var(--line);overflow:hidden;
+    box-shadow:0 4px 16px rgba(15,23,42,.05);
+  }
+  .res-head{
+    display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;
+    padding:13px 18px;background:var(--surface);border-bottom:1px solid var(--line);
+  }
+  .res-head.ok{background:#f0fdf4;border-bottom-color:#bbf7d0}
+  .res-head.part{background:#fffbeb;border-bottom-color:#fde68a}
+  .res-head.ng{background:#fef2f2;border-bottom-color:#fecaca}
+  .tag{
+    display:inline-flex;align-items:center;gap:5px;
+    padding:3px 11px;border-radius:99px;font-weight:700;font-size:12.5px;color:#fff;
+  }
   .tag.ok{background:var(--ok)}.tag.part{background:var(--warn)}.tag.ng{background:var(--ng)}
-  .score{text-align:center}
-  .score .big{font-size:56px;font-weight:800;color:var(--blue);line-height:1}
-  table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0}
-  th{background:#f1f5f9;text-align:left}
-  td,th{padding:10px 12px;border-bottom:1px solid var(--line)}
-  .hidden{display:none}
-  .zoom{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:50;cursor:zoom-out}
-  .zoom img{max-width:95vw;max-height:95vh;border-radius:8px}
+  .res-stats{font-size:13px;font-weight:600;color:var(--ink2)}
+  .res-body{padding:18px 20px;display:flex;flex-direction:column;gap:16px}
+  .res-sec-title{
+    font-size:13px;font-weight:800;color:var(--navy);letter-spacing:-.1px;
+    margin:0 0 8px;display:flex;align-items:center;gap:6px;
+  }
+  .finding-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+  .finding-list li{
+    position:relative;padding:10px 13px 10px 36px;border-radius:10px;
+    background:var(--surface);border:1px solid var(--line);font-size:13.5px;color:var(--ink2);
+  }
+  .finding-num{
+    position:absolute;left:11px;top:11px;
+    width:18px;height:18px;border-radius:99px;background:var(--navy);color:#fff;
+    font-size:11px;font-weight:700;display:grid;place-items:center;
+  }
+  .finding-list b{color:var(--ink)}
+
+  .alcoa-list{display:flex;flex-direction:column;gap:6px}
+  .alcoa-item{
+    display:flex;align-items:flex-start;gap:10px;font-size:13.5px;color:var(--ink2);
+    padding:6px 0;border-bottom:1px dashed var(--line);
+  }
+  .alcoa-item:last-child{border-bottom:0;padding-bottom:0}
+  .alcoa-pill{
+    flex-shrink:0;min-width:142px;
+    padding:2px 9px;border-radius:7px;font-size:12px;font-weight:700;
+    background:#eef2ff;color:#3730a3;border:1px solid #e0e7ff;text-align:center;
+  }
+  .capa-box{
+    padding:12px 15px;border-radius:11px;
+    background:linear-gradient(135deg,#eff6ff,#f5f3ff);
+    border:1px solid #dbeafe;font-size:13.5px;color:#1e3a8a;
+  }
+  .capa-box strong{display:block;font-size:12.5px;color:#1d4ed8;margin-bottom:3px}
+  .legend{
+    display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);
+    padding-top:4px;border-top:1px solid var(--line);
+  }
+
+  /* Final Score Card */
+  .score{text-align:center;padding:40px 28px;box-shadow:var(--shadow-md)}
+  .ring-wrap{position:relative;width:154px;height:154px;margin:14px auto 18px}
+  .ring-wrap svg{transform:rotate(-90deg);width:100%;height:100%}
+  .ring-val{
+    position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  }
+  .ring-val strong{font-size:40px;font-weight:800;letter-spacing:-1px;color:var(--navy);line-height:1}
+  .ring-val span{font-size:12px;font-weight:600;color:var(--muted);margin-top:4px}
+  .grade-pill{
+    display:inline-block;padding:5px 14px;border-radius:99px;font-size:13px;font-weight:700;margin-bottom:16px;
+  }
+  .grade-pill.ok{background:var(--ok-bg);color:var(--ok);border:1px solid var(--ok-bd)}
+  .grade-pill.part{background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-bd)}
+  .grade-pill.ng{background:var(--ng-bg);color:var(--ng);border:1px solid var(--ng-bd)}
+  .q-summary{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 20px}
+  .q-chip{
+    padding:6px 12px;border-radius:10px;font-size:12.5px;font-weight:700;
+    border:1px solid var(--line);background:var(--surface);color:var(--ink2);
+  }
+  .q-chip.ok{background:var(--ok-bg);color:var(--ok);border-color:var(--ok-bd)}
+  .q-chip.part{background:var(--warn-bg);color:var(--warn);border-color:var(--warn-bd)}
+  .q-chip.ng{background:var(--ng-bg);color:var(--ng);border-color:var(--ng-bd)}
+
+  /* Admin Dashboard */
+  .kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0 20px}
+  .kpi{
+    padding:16px;border-radius:12px;background:var(--surface);border:1px solid var(--line);
+  }
+  .kpi small{display:block;font-size:12px;color:var(--muted);font-weight:600}
+  .kpi strong{display:block;font-size:24px;font-weight:800;color:var(--navy);margin-top:4px}
+  .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin-bottom:18px}
+  table{border-collapse:collapse;width:100%;font-size:13.5px}
+  th{background:var(--surface);text-align:left;font-weight:700;color:var(--ink2);white-space:nowrap}
+  td,th{padding:11px 14px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  tbody tr:hover{background:#f8fafc}
+  .score-badge{
+    display:inline-block;padding:2px 9px;border-radius:99px;font-weight:700;font-size:12.5px;
+    background:#eff6ff;color:#1d4ed8;
+  }
+
+  .hidden{display:none!important}
+
+  /* Zoom Modal */
+  .zoom{
+    position:fixed;inset:0;background:rgba(2,6,23,.88);backdrop-filter:blur(6px);
+    display:none;flex-direction:column;align-items:center;justify-content:center;
+    z-index:60;padding:24px;cursor:zoom-out;
+  }
+  .zoom img{max-width:94vw;max-height:84vh;border-radius:12px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+  .zoom-bar{
+    margin-top:14px;display:flex;align-items:center;gap:14px;color:#e2e8f0;font-size:13px;font-weight:600;
+  }
+  .zoom-close{
+    position:fixed;top:18px;right:20px;width:40px;height:40px;border-radius:99px;
+    background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.2);
+    font-size:18px;cursor:pointer;display:grid;place-items:center;box-shadow:none;padding:0;
+  }
+  .zoom-close:hover{background:rgba(255,255,255,.25);transform:none;box-shadow:none}
+
+  @media (max-width:760px){
+    .opts{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .card{padding:20px}
+    .hero{padding:36px 20px}
+    .hero h2{font-size:24px}
+    .kpi-grid{grid-template-columns:1fr}
+    .alcoa-item{flex-direction:column;gap:4px}
+    .alcoa-pill{min-width:0}
+  }
+  @media (max-width:480px){
+    .opts{grid-template-columns:1fr}
+    .prog-wrap{min-width:120px}
+  }
 </style>
 </head>
 <body>
-<header><div class="hwrap">
-  <h1>DI 위반사항 퀴즈<small>Data Integrity · ALCOA+</small></h1>
-  <div class="prog" id="prog"><i id="bar"></i></div>
-</div></header>
+<header>
+  <div class="hwrap">
+    <div class="brand">
+      <div class="logo">DI</div>
+      <div>
+        <h1>DI 위반사항 실무 퀴즈</h1>
+        <small>GMP Data Integrity · ALCOA+ Assessment</small>
+      </div>
+    </div>
+    <div class="prog-wrap" id="progWrap">
+      <span class="prog-txt" id="progTxt">0 / 5</span>
+      <div class="prog"><i id="bar"></i></div>
+    </div>
+  </div>
+</header>
 
 <main>
   <div id="start" class="card hero">
-    <h2>🔍 위반 사항을 찾아보세요</h2>
-    <p>이미지를 보고 해당되는 ALCOA+ 위반 유형을 모두 고른 뒤, 위반 내용을 적어 제출합니다.</p>
-    <input type="text" id="name" placeholder="이름 / 사번"><br><br>
-    <button onclick="begin()">퀴즈 시작</button>
-    <button class="sub" onclick="showAdmin()">제출 현황</button>
+    <div class="eyebrow">GMP · ALCOA+ 실무 역량 진단</div>
+    <h2>현장 이미지에서 DI 위반을 찾아보세요</h2>
+    <p>제시된 GMP 현장·시스템 이미지를 면밀히 확인한 뒤, 해당되는 ALCOA+ 위반 유형을 모두 선택하고 위반 근거를 작성해 제출합니다.</p>
+    <div class="meta-row">
+      <span class="meta-chip">📋 총 5문항</span>
+      <span class="meta-chip">🧩 ALCOA+ 9원칙</span>
+      <span class="meta-chip">✅ 제출 즉시 상세 해설</span>
+    </div>
+    <div class="start-form">
+      <input type="text" id="name" placeholder="이름 / 사번을 입력하세요 (예: 홍길동 / 202601)" onkeydown="if(event.key==='Enter')begin()">
+      <div class="btn-row">
+        <button onclick="begin()" style="flex:1">퀴즈 시작하기</button>
+        <button class="sub" onclick="showAdmin()">제출 현황</button>
+      </div>
+    </div>
   </div>
+
   <div id="quiz" class="hidden"></div>
   <div id="final" class="card score hidden"></div>
   <div id="admin" class="card hidden"></div>
 </main>
-<div class="zoom" id="zoom" onclick="this.style.display='none'"><img id="zimg"></div>
+
+<div class="zoom" id="zoom" onclick="closeZoom()">
+  <button class="zoom-close" onclick="closeZoom()" aria-label="닫기">✕</button>
+  <img id="zimg" alt="확대 이미지">
+  <div class="zoom-bar"><span id="zcap"></span> · <span style="opacity:.7">화면 클릭 또는 ESC로 닫기</span></div>
+</div>
 
 <script>
 /* ===== 설정 ===== */
 /* Google Apps Script 웹 앱 URL을 아래에 붙여넣으세요 (비워두면 이 브라우저에만 저장됩니다) */
 const SHEET_URL = "";
 
-const TYPES = ["Attributable (귀속성)","Legible (판독성)","Contemporaneous (동시성)","Original (원본성)",
-               "Accurate (정확성)","Complete (완전성)","Consistent (일관성)","Enduring (보존성)","Available (접근성)"];
+const TYPES = [
+  { en:"Attributable", ko:"귀속성" },
+  { en:"Legible", ko:"판독성" },
+  { en:"Contemporaneous", ko:"동시성" },
+  { en:"Original", ko:"원본성" },
+  { en:"Accurate", ko:"정확성" },
+  { en:"Complete", ko:"완전성" },
+  { en:"Consistent", ko:"일관성" },
+  { en:"Enduring", ko:"보존성" },
+  { en:"Available", ko:"접근성" }
+];
+const typeLabel = i => `${TYPES[i].en} (${TYPES[i].ko})`;
 
-/* 문제 추가: img 경로, answer(TYPES 인덱스), explain(해설) */
+/* ===== 문항 및 상세 해설 ===== */
 const QUESTIONS = [
- { title:"저울 교정 기록지", img:"img/q1.webp", answer:[0,1,2,3,4,5,7],
-   explain:`<b>① 04-Mar 행 – 부적절한 정정</b>: 수정테이프·덧칠로 원본값을 가렸고, 사유·이니셜·일자 없이 옆 칸에 10.02 g 기재 → 원본성·판독성·귀속성·동시성 위반<br>
-            <b>② 같은 행 – 판정/검토 누락</b>: 허용기준(±0.01 g) 이탈인데 Pass/Fail 없음, 검토자 서명 공란 → 완전성·정확성 위반<br>
-            <b>③ 우측 상단 포스트잇 9.85 g</b>: 비공식 매체에 임시 기록 → 원본성·보존성·동시성 위반` },
- { title:"HPLC 분석 시스템 (전자기록)", img:"img/q2.webp", answer:[0,5,7],
-   explain:`<b>공용 계정(QC_SHARED)</b>: 개인 식별 불가 → 귀속성 위반<br>
-            <b>모니터에 붙은 ID/PW 포스트잇</b>: 계정 공유·보안 통제 부재 → 귀속성 위반<br>
-            <b>Audit Trail: OFF</b>: 변경 이력이 남지 않음 → 완전성 위반<br>
-            <b>PC에 꽂힌 USB</b>: 통제되지 않은 이동식 매체 → 보존성 위험` },
- { title:"QC 보고서 vs 폐기된 원시 데이터", img:"img/q3.webp", answer:[3,5,6,4],
-   explain:`<b>책상 위 보고서</b>: LOT-2026-089가 PASS로 기재됨<br>
-            <b>쓰레기통의 Batch Report / 메모</b>: 같은 LOT가 FAIL(OOS), Assay 91.2%로 기록되어 있는데 폐기됨<br>
-            → OOS 결과를 폐기·은폐하고 PASS 보고서를 작성(데이터 조작/테스팅 인투 컴플라이언스 의심)<br>
-            · 원본성: 원시 데이터(FAIL 기록)가 폐기됨<br>
-            · 완전성: OOS 결과가 보고서에서 누락됨<br>
-            · 일관성: 보고서 간 결과가 상충함<br>
-            · 정확성: PASS로 기재된 최종 결과가 실제 데이터와 다름` },
- { title:"시스템 시간 조작 (Backdating)", img:"img/q4.webp", answer:[2,4,6],
-   explain:`<b>자동 시간 동기화 해제 및 수동 변경</b>: Windows 시간 설정이 수동(Off)으로 되어 있으며, 실제 날짜(05-Mar-2026, 달력·작업지시서)와 달리 시스템 날짜가 과거(01-Mar-2026)로 조작됨<br>
-            · 동시성: 실제 작업 시점이 아닌 과거 일자로 사후 기록·조작<br>
-            · 일관성: 시스템 타임스탬프와 타 기록(작업지시서) 간 시간 모순<br>
-            · 정확성: 사실과 다른 시점의 전자기록 생성` },
- { title:"클린룸 온습도 기록지 – 선기재 (Pre-recording)", img:"img/q5.webp", answer:[2,4,6],
-   explain:`<b>미래 시점 데이터 선기재</b>: 벽면 디지털 시계는 <b>10-Mar-2026 10:15 AM</b>인데, 클린룸 온습도 기록지(Grade C-04)에 아직 도래하지 않은 <b>12:00 · 14:00 · 16:00</b>의 온도·습도 수치와 작업자 서명(K. Lee)이 이미 미리 기재됨<br>
-            · 동시성: 실제 측정 시점에 즉시 기록하지 않고 미래 시간을 미리 작성(선기재)<br>
-            · 정확성: 실제 측정되지 않은 허위·추정 수치를 기록함<br>
-            · 일관성: 현재 시각(10:15 AM)과 기록지 타임스탬프(12:00~16:00) 간 시간 순서 모순` }
+  {
+    category:"종이 기록지",
+    title:"저울 교정 기록지 (Balance Calibration Log)",
+    img:"img/q1.webp",
+    answer:[0,1,2,3,4,5,7],
+    findings:[
+      { title:"04-Mar-2026 행 – 부적절한 기록 정정", detail:"수정테이프(화이트)와 파란 볼펜 덧칠로 기존 측정값을 완전히 가려 원본 숫자를 알아볼 수 없게 훼손했습니다. 정정 사유, 정정자 이니셜, 정정 일자 없이 옆에 '10.02 g'만 기재되어 있습니다." },
+      { title:"04-Mar-2026 행 – 허용기준 이탈 판정 및 검토 누락", detail:"표준 분동(10.00 g) 대비 허용기준(±0.01 g)을 벗어난 '10.02 g'임에도 Pass/Fail 판정이 없고, 검토자 서명(Reviewed By / Date)란이 공란으로 남아 있습니다." },
+      { title:"우측 상단 노란 포스트잇 ('9.85 g')", detail:"공식 바인딩 로그북(BCL-2026-02)이 아닌, 탈락·분실 위험이 큰 비공식 임시 매체(포스트잇)에 측정값을 메모해 두었습니다." }
+    ],
+    principles:[
+      { idx:0, reason:"정정자 이니셜과 서명이 없어 누가 값을 수정했는지 식별할 수 없음" },
+      { idx:1, reason:"수정테이프와 덧칠로 원본 측정값이 완전히 가려져 판독 불가" },
+      { idx:2, reason:"정정 일자가 없고, 포스트잇에 임시 기록해 작업 시점의 공식 기록 시기가 불명확함" },
+      { idx:3, reason:"원본 수치가 훼손되었으며, 최초 측정값을 비공식 매체(포스트잇)에 기록함" },
+      { idx:4, reason:"허용기준(±0.01 g)을 초과한 10.02 g에 대해 부적합(Fail) 판정 및 조치가 반영되지 않음" },
+      { idx:5, reason:"정정 사유, Pass/Fail 판정, 검토자 서명·일자가 모두 누락되어 기록이 불완전함" },
+      { idx:7, reason:"포스트잇은 접착력이 약해 보존 기간 동안 영구적으로 유지될 수 없음" }
+    ],
+    capa:"기록 정정 시 수정테이프·덧칠을 금지하고 단일선(Single-line)으로 그어 원본이 보이게 유지한 뒤 정정값·사유·이니셜·일자를 기재합니다. 허용기준 이탈 시 즉시 OOS/일탈 절차를 개시하며, 모든 원시 데이터는 포스트잇이 아닌 공식 기록지에 직접 기록해야 합니다."
+  },
+  {
+    category:"전자 기록 · 보안",
+    title:"HPLC 분석 시스템 (전자기록 PC)",
+    img:"img/q2.webp",
+    answer:[0,5,7],
+    findings:[
+      { title:"공용 계정 로그인 및 비밀번호 외부 노출", detail:"분석 소프트웨어 우측 상단에 'Logged in as: QC_SHARED' 공용 계정으로 로그인되어 있으며, 모니터 하단 포스트잇에 'ID: QC_SHARED / PW: Lab2026!'이 누구나 볼 수 있도록 부착되어 있습니다." },
+      { title:"감사추적(Audit Trail) 비활성화", detail:"화면 상단에 빨간 경고 배너로 'Audit Trail: OFF'가 표시되어 있어 분석 데이터 생성·재적분·수정·삭제 이력이 시스템에 전혀 기록되지 않습니다." },
+      { title:"비인가 이동식 저장매체(USB) 연결", detail:"GMP 시험 장비 제어 PC 본체 전면 USB 포트에 개인용 USB 메모리가 꽂혀 있어 원시 데이터 무단 반출·변조·삭제 및 악성코드 감염 위험에 노출되어 있습니다." }
+    ],
+    principles:[
+      { idx:0, reason:"공용 계정(QC_SHARED) 사용 및 비밀번호 공유로 실제 분석·변경 수행자를 개인별로 특정할 수 없음" },
+      { idx:5, reason:"Audit Trail이 꺼져(OFF) 있어 데이터의 생성·변경·삭제에 대한 메타데이터와 이력이 누락됨" },
+      { idx:7, reason:"통제되지 않은 개인용 USB 연결로 전자 원시 데이터의 안전한 장기 보존과 무결성 유지가 위협받음" }
+    ],
+    capa:"모든 사용자에게 개인별 고유 ID/비밀번호를 부여하고 비밀번호 메모 부착을 금지합니다. 시스템 관리자(IT/QA)와 일반 분석자의 권한을 분리하여 Audit Trail을 상시 ON으로 잠금 설정하고, 장비 PC의 USB 포트는 물리적·정책적으로 차단하며 데이터는 중앙 서버에 자동 백업해야 합니다."
+  },
+  {
+    category:"데이터 은폐",
+    title:"QC 보고서 vs 폐기된 원시 데이터",
+    img:"img/q3.webp",
+    answer:[3,5,6,4],
+    findings:[
+      { title:"책상 위 최종 성적서와 휴지통 폐기 문서의 모순", detail:"책상 위에는 'QUALITY CONTROL REPORT (LOT-2026-089) — STATUS: PASS' 문서가 놓여 있으나, 바로 아래 휴지통에는 동일 배치의 'BATCH REPORT — STATUS: FAIL (OOS)' 출력물이 구겨져 버려져 있습니다." },
+      { title:"불합격 시험 노트 무단 파기 (Testing into Compliance 정황)", detail:"휴지통 안에 스프링 노트에서 찢어낸 'LOT-2026-089, Assay: 91.2% (FAIL)' 메모가 함께 발견되었습니다. OOS 조사 없이 적합 결과가 나올 때까지 재시험하고 불합격 데이터를 은폐한 중대한 데이터 조작 정황입니다." }
+    ],
+    principles:[
+      { idx:3, reason:"최초 생성된 원시 데이터(FAIL 배치 리포트 및 시험 노트)를 보존하지 않고 무단 폐기함" },
+      { idx:5, reason:"불합격(OOS) 시험 결과를 의도적으로 누락하고 합격 결과만 최종 보고서에 반영함" },
+      { idx:6, reason:"동일 배치(LOT-2026-089)에 대해 PASS와 FAIL(91.2%)이라는 서로 상충되는 기록이 존재함" },
+      { idx:4, reason:"실제 시험 결과(OOS)를 은폐하고 PASS로 보고해 최종 성적서가 사실과 다름" }
+    ],
+    capa:"모든 원시 데이터는 합격·불합격 여부와 무관하게 빠짐없이 보존해야 하며, 기준일탈(OOS) 발생 시 반드시 공식 OOS 조사 절차를 수행해야 합니다. 찢어낼 수 있는 스프링 노트 사용을 금지하고 페이지 번호가 부여된 공식 제본 기록지만 사용합니다."
+  },
+  {
+    category:"전자 기록 · 시간",
+    title:"시스템 시간 조작 (Backdating)",
+    img:"img/q4.webp",
+    answer:[2,4,6],
+    findings:[
+      { title:"Windows 자동 시간 동기화 해제 및 과거 날짜 수동 변경", detail:"분석 장비 PC의 날짜 및 시간 설정 창에서 'Set time automatically'가 Off(꺼짐) 상태이며, 시스템 날짜가 과거인 'March 1, 2026 (2026-03-01)'으로 수동 변경되어 있습니다." },
+      { title:"실제 날짜(탁상 달력·작업지시서)와의 불일치", detail:"모니터 바로 옆 탁상 달력에는 'MARCH 5, 2026 (Today!)'이 표시되어 있고, 책상 위 작업지시서(WO-2026-0428, Batch LOT-2026-092)에도 실제 날짜인 '05-Mar-2026'이 기재되어 있어 명백한 백데이팅(Backdating) 정황입니다." }
+    ],
+    principles:[
+      { idx:2, reason:"실제 시험 수행 시점(3월 5일)이 아닌 과거 날짜(3월 1일)로 소급해 전자기록을 생성하려 함" },
+      { idx:4, reason:"시스템 타임스탬프가 실제 사건 발생 시각과 일치하지 않아 부정확한 메타데이터가 생성됨" },
+      { idx:6, reason:"장비 PC의 시스템 날짜(3월 1일)와 작업지시서·달력의 실제 날짜(3월 5일) 간 시간 순서가 모순됨" }
+    ],
+    capa:"GMP 장비 PC의 일반 사용자 계정에서는 OS 날짜·시간 변경 권한을 IT 정책으로 원천 차단하고, 사내 NTP(Network Time Protocol) 서버와 자동 동기화되도록 잠금 관리해야 합니다. 시간 변경 시도가 Audit Trail 또는 Windows 보안 로그에 기록되도록 설정합니다."
+  },
+  {
+    category:"현장 기록",
+    title:"클린룸 온습도 기록지 – 선기재 (Pre-recording)",
+    img:"img/q5.webp",
+    answer:[2,4,6],
+    findings:[
+      { title:"현재 시각(10:15 AM) 이후의 미래 시간대 미리 작성", detail:"벽면 디지털 시계는 '10-Mar-2026 10:15 AM (Temp: 20.6 °C, RH: 46%)'을 가리키고 있으나, 아래 클린룸 온습도 로그북(Grade C-04)에는 아직 도래하지 않은 12:00 · 14:00 · 16:00의 온도·습도 수치까지 이미 채워져 있습니다." },
+      { title:"미측정 데이터에 대한 작업자 사전 서명", detail:"실제 측정이 이루어지지 않은 12:00, 14:00, 16:00 행 모두에 작업자 서명('K. Lee')이 미리 기입되어 있어, 현장 점검 없이 임의로 수치를 채워 넣은 선기재(Pre-recording) 위반에 해당합니다." }
+    ],
+    principles:[
+      { idx:2, reason:"실제 측정 시점에 즉시 기록해야 하는 원칙을 어기고 미래 시간대의 데이터를 미리 작성함" },
+      { idx:4, reason:"아직 측정되지 않은 시점의 온도·습도를 임의·추정 값으로 기재해 데이터의 신뢰성과 정확성이 훼손됨" },
+      { idx:6, reason:"현장 시계의 실제 시각(10:15 AM)과 기록지에 적힌 점검 시각(12:00~16:00) 간 논리적 시간 순서가 모순됨" }
+    ],
+    capa:"클린룸 환경 모니터링 기록은 반드시 정해진 점검 시각에 실제 계측값을 확인한 즉시 기록해야 합니다. 선기재 및 일괄 사후 기재는 중대한 데이터 무결성(DI) 위반이며, 가능하면 자동 모니터링 시스템(BMS/EMS) 도입과 정기적인 현장 불시 점검으로 예방합니다."
+  }
 ];
 
 /* ===== 로직 ===== */
@@ -120,38 +490,108 @@ const $ = id => document.getElementById(id);
 const store = () => JSON.parse(localStorage.getItem("di_results")||"[]");
 const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
-function zoom(src){$("zimg").src=src;$("zoom").style.display="flex"}
+function zoom(src, cap=""){
+  $("zimg").src=src;
+  $("zcap").textContent=cap;
+  $("zoom").style.display="flex";
+}
+function closeZoom(){ $("zoom").style.display="none"; }
+document.addEventListener("keydown", e => { if(e.key==="Escape") closeZoom(); });
 
 function begin(){
   user=$("name").value.trim();
-  if(!user){$("name").focus();$("name").style.borderColor="#dc2626";return}
+  if(!user){
+    $("name").focus();
+    $("name").style.borderColor="#dc2626";
+    $("name").style.boxShadow="0 0 0 4px rgba(220,38,38,.14)";
+    return;
+  }
   $("start").classList.add("hidden");
   $("quiz").classList.remove("hidden");
-  $("prog").style.display="block";
+  $("progWrap").style.display="flex";
   $("quiz").innerHTML = QUESTIONS.map((q,i)=>`
     <div class="card" id="q${i}">
-      <div class="qhead"><span class="badge">Q${i+1} / ${QUESTIONS.length}</span><h3>${q.title}</h3></div>
-      <div class="imgbox" onclick="zoom('${q.img}')"><img src="${q.img}" alt="문제 이미지"></div>
-      <span class="lbl">위반 유형<span>해당되는 항목을 모두 선택</span></span>
-      <div class="opts">${TYPES.map((t,j)=>`<label id="o${i}_${j}"><input type="checkbox" name="q${i}" value="${j}" onchange="progress()"><span>${t}</span></label>`).join("")}</div>
-      <span class="lbl">위반 내용 설명</span>
-      <textarea id="d${i}" rows="3" placeholder="어떤 점이 왜 위반인지 적어주세요"></textarea>
+      <div class="qhead">
+        <div class="qhead-left">
+          <span class="badge">Q${i+1} / ${QUESTIONS.length}</span>
+          <span class="cat">${q.category}</span>
+          <h3>${q.title}</h3>
+        </div>
+      </div>
+      <div class="imgbox" onclick="zoom('${q.img}','Q${i+1}. ${esc(q.title)}')">
+        <img src="${q.img}" alt="Q${i+1} 문제 이미지" loading="lazy">
+        <span class="zoom-hint">🔍 클릭하여 원본 확대</span>
+      </div>
+      <div class="lbl">위반 유형 선택<span>해당되는 ALCOA+ 항목을 모두 선택하세요 (복수 선택)</span></div>
+      <div class="opts">${TYPES.map((t,j)=>`
+        <label id="o${i}_${j}">
+          <input type="checkbox" name="q${i}" value="${j}" onchange="progress()">
+          <div class="opt-box">
+            <span class="chk">✓</span>
+            <div class="opt-txt">
+              <span class="opt-en">${t.en}</span>
+              <span class="opt-ko">${t.ko}</span>
+            </div>
+          </div>
+        </label>`).join("")}</div>
+      <div class="lbl">위반 내용 설명<span>이미지에서 발견한 구체적 근거를 적어주세요</span></div>
+      <textarea id="d${i}" rows="3" placeholder="예: 04-Mar 행에 수정테이프로 원본 수치를 가리고 서명·사유 없이 정정함"></textarea>
     </div>`).join("")
-    + `<div style="text-align:center"><button id="submitBtn" onclick="submitAll()">제출하기</button></div>`;
+    + `<div style="text-align:center;margin-top:8px"><button id="submitBtn" class="lg" onclick="submitAll()">답안 제출 및 채점하기</button></div>`;
   progress();
+  window.scrollTo({top:0,behavior:"smooth"});
 }
+
 function progress(){
   const done = QUESTIONS.filter((q,i)=>document.querySelector(`input[name=q${i}]:checked`)).length;
   $("bar").style.width = (done/QUESTIONS.length*100)+"%";
+  $("progTxt").textContent = `${done} / ${QUESTIONS.length} 문항`;
+}
+
+function renderExplain(q, hit, wrong, pt, cls, txt){
+  const qPct = Math.round(pt*100);
+  const findingsHtml = q.findings.map((f,idx)=>`
+    <li><span class="finding-num">${idx+1}</span><b>${f.title}</b> — ${f.detail}</li>`).join("");
+  const principlesHtml = q.principles.map(p=>`
+    <div class="alcoa-item">
+      <span class="alcoa-pill">${TYPES[p.idx].en} (${TYPES[p.idx].ko})</span>
+      <span>${p.reason}</span>
+    </div>`).join("");
+  return `
+    <div class="result">
+      <div class="res-head ${cls}">
+        <span class="tag ${cls}">${txt}</span>
+        <span class="res-stats">정답 ${hit} / ${q.answer.length} · 오선택 ${wrong} · 문항 점수 ${qPct}%</span>
+      </div>
+      <div class="res-body">
+        <div>
+          <div class="res-sec-title">🔍 발견된 위반 사항</div>
+          <ul class="finding-list">${findingsHtml}</ul>
+        </div>
+        <div>
+          <div class="res-sec-title">📌 위반된 ALCOA+ 원칙별 근거</div>
+          <div class="alcoa-list">${principlesHtml}</div>
+        </div>
+        <div class="capa-box">
+          <strong>💡 올바른 GMP 실무 조치 (CAPA · 예방 포인트)</strong>
+          ${q.capa}
+        </div>
+        <div class="legend">
+          <span>🟩 맞게 선택 (✓)</span>
+          <span>🟥 잘못 선택 (✕)</span>
+          <span>🟨 놓친 정답 (!)</span>
+        </div>
+      </div>
+    </div>`;
 }
 
 async function sendToSheet(rec){
   const el=$("syncStatus");
   if(!SHEET_URL){
-    if(el) el.innerHTML=`<small style="color:var(--muted)">이 브라우저에만 저장됨 (구글 시트 URL 미설정)</small>`;
+    if(el) el.innerHTML=`<small style="color:var(--muted)">이 브라우저에 저장되었습니다 (구글 시트 URL 미설정)</small>`;
     return;
   }
-  if(el) el.innerHTML=`<small style="color:var(--blue)">⏳ 구글 시트에 저장 중...</small>`;
+  if(el) el.innerHTML=`<small style="color:var(--accent);font-weight:600">⏳ 구글 시트에 결과를 저장하는 중...</small>`;
   try{
     const res=await fetch(SHEET_URL,{
       method:"POST",
@@ -160,81 +600,150 @@ async function sendToSheet(rec){
     });
     const data=await res.json();
     if(!data.ok) throw new Error(data.error||"저장 실패");
-    if(el) el.innerHTML=`<small style="color:var(--ok);font-weight:600">✅ 구글 시트에 저장되었습니다.</small>`;
+    if(el) el.innerHTML=`<small style="color:var(--ok);font-weight:700">✅ 구글 시트에 정상적으로 저장되었습니다.</small>`;
   }catch(err){
-    if(el) el.innerHTML=`<small style="color:var(--ng)">⚠️ 구글 시트 전송 실패 (${esc(err.message)})</small> <button class="sub" style="padding:6px 12px;font-size:12px" onclick="sendToSheet(lastRec)">다시 전송</button>`;
+    if(el) el.innerHTML=`<small style="color:var(--ng);font-weight:600">⚠️ 구글 시트 전송 실패 (${esc(err.message)})</small> <button class="sub" style="padding:6px 12px;font-size:12px;margin-left:6px" onclick="sendToSheet(lastRec)">다시 전송</button>`;
   }
 }
 
 /* 채점: 정답 선택 +1, 오답 선택 -1, 문항 만점=정답 수 (0점 미만 없음) */
 function submitAll(){
-  if(!confirm("제출하시겠습니까? 제출 후에는 수정할 수 없습니다.")) return;
+  if(!confirm("제출하시겠습니까? 제출 후에는 답안을 수정할 수 없습니다.")) return;
   const btn=$("submitBtn"); if(btn){btn.disabled=true;btn.style.display="none";}
-  let sum=0; const rec={user,time:new Date().toLocaleString("ko-KR"),items:[]};
+  let sum=0;
+  const rec={user,time:new Date().toLocaleString("ko-KR"),items:[]};
+  const qChips=[];
+
   QUESTIONS.forEach((q,i)=>{
     const sel=[...document.querySelectorAll(`input[name=q${i}]:checked`)].map(e=>+e.value);
     const hit=sel.filter(s=>q.answer.includes(s)).length, wrong=sel.length-hit;
     const pt=Math.max(0,(hit-wrong)/q.answer.length); sum+=pt;
-    const cls = pt===1?"ok":pt>0?"part":"ng", txt = pt===1?"정답":pt>0?"부분 정답":"오답";
-    rec.items.push({q:q.title,sel,selText:sel.map(s=>TYPES[s]).join(" / "),desc:$("d"+i).value,point:+pt.toFixed(2)});
+    const cls = pt===1?"ok":pt>0?"part":"ng", txt = pt===1?"완벽 정답":pt>0?"부분 정답":"오답";
+    rec.items.push({q:q.title,sel,selText:sel.map(typeLabel).join(" / "),desc:$("d"+i).value,point:+pt.toFixed(2)});
+    qChips.push(`<span class="q-chip ${cls}">Q${i+1} · ${Math.round(pt*100)}%</span>`);
+
     TYPES.forEach((_,j)=>{
       const lb=$(`o${i}_${j}`), picked=sel.includes(j), isAns=q.answer.includes(j);
+      const chk=lb.querySelector(".chk");
       lb.querySelector("input").disabled=true;
-      if(picked&&isAns) lb.classList.add("right"); else if(picked) lb.classList.add("wrong"); else if(isAns) lb.classList.add("miss");
+      if(picked&&isAns){ lb.classList.add("right"); chk.textContent="✓"; }
+      else if(picked){ lb.classList.add("wrong"); chk.textContent="✕"; }
+      else if(isAns){ lb.classList.add("miss"); chk.textContent="!"; }
     });
     $("d"+i).disabled=true;
-    $("q"+i).insertAdjacentHTML("beforeend",
-      `<div class="result"><span class="tag ${cls}">${txt}</span> 정답 ${hit}/${q.answer.length} · 오선택 ${wrong}<br><br>${q.explain}
-       <br><small style="color:#64748b">🟩 맞게 선택 · 🟥 잘못 선택 · 🟨 놓친 정답</small></div>`);
+    $("q"+i).insertAdjacentHTML("beforeend", renderExplain(q, hit, wrong, pt, cls, txt));
   });
-  const pct=Math.round(sum/QUESTIONS.length*100); rec.score=pct; lastRec=rec;
+
+  const pct=Math.round(sum/QUESTIONS.length*100);
+  rec.score=pct; lastRec=rec;
   const all=store(); all.push(rec); localStorage.setItem("di_results",JSON.stringify(all));
+
   $("bar").style.width="100%";
+  $("progTxt").textContent="제출 완료";
+
+  const gCls = pct>=80?"ok":pct>=50?"part":"ng";
+  const gTxt = pct>=80?"우수 · Data Integrity 이해도가 높습니다":pct>=50?"양호 · 놓친 ALCOA+ 해설을 복습해 보세요":"재학습 권장 · 문항별 상세 해설을 꼭 확인하세요";
+  const ringColor = pct>=80?"#16a34a":pct>=50?"#d97706":"#dc2626";
+  const circ = 2 * Math.PI * 64;
+  const offset = circ * (1 - pct/100);
+
   $("final").classList.remove("hidden");
-  $("final").innerHTML=`<p style="color:var(--muted);margin:0">${esc(user)}님의 점수</p>
-    <div class="big">${pct}<small style="font-size:24px">점</small></div>
-    <p id="syncStatus" style="margin:12px 0 18px"></p>
-    <button onclick="location.reload()">처음으로</button>`;
+  $("final").innerHTML=`
+    <p style="color:var(--muted);margin:0;font-weight:600;font-size:14px">${esc(user)}님의 평가 결과</p>
+    <div class="ring-wrap">
+      <svg viewBox="0 0 154 154">
+        <circle cx="77" cy="77" r="64" fill="none" stroke="#e2e8f0" stroke-width="11"/>
+        <circle cx="77" cy="77" r="64" fill="none" stroke="${ringColor}" stroke-width="11"
+          stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${offset}"
+          style="transition:stroke-dashoffset .8s ease"/>
+      </svg>
+      <div class="ring-val"><strong>${pct}</strong><span>/ 100점</span></div>
+    </div>
+    <div class="grade-pill ${gCls}">${gTxt}</div>
+    <div class="q-summary">${qChips.join("")}</div>
+    <p id="syncStatus" style="margin:0 0 22px"></p>
+    <div class="btn-row">
+      <button onclick="window.scrollTo({top:0,behavior:'smooth'})">해설 다시 보기</button>
+      <button class="sub" onclick="location.reload()">처음으로</button>
+    </div>`;
   $("final").scrollIntoView({behavior:"smooth"});
   sendToSheet(rec);
 }
 
+function renderKpi(list){
+  const n = list.length;
+  const avg = n ? Math.round(list.reduce((a,b)=>a+Number(b.score||0),0)/n) : 0;
+  const max = n ? Math.max(...list.map(r=>Number(r.score||0))) : 0;
+  return `
+    <div class="kpi-grid">
+      <div class="kpi"><small>총 제출 인원</small><strong>${n}명</strong></div>
+      <div class="kpi"><small>평균 점수</small><strong>${avg}점</strong></div>
+      <div class="kpi"><small>최고 점수</small><strong>${max}점</strong></div>
+    </div>`;
+}
+
 async function showAdmin(){
-  $("start").classList.add("hidden"); $("admin").classList.remove("hidden");
+  $("start").classList.add("hidden");
+  $("admin").classList.remove("hidden");
   remoteDetails=null;
-  let notice=`<p style="color:var(--muted);font-size:13px">이 브라우저에 저장된 데이터입니다.</p>`;
+  let notice=`<p style="color:var(--muted);font-size:13.5px;margin:4px 0 0">현재 이 브라우저에 저장된 제출 내역입니다.</p>`;
+
   if(SHEET_URL){
-    $("admin").innerHTML=`<h2 style="margin-top:0">제출 현황</h2><p style="color:var(--muted);font-size:13px">⏳ 구글 시트에서 전체 제출 현황을 불러오는 중...</p>`;
+    $("admin").innerHTML=`<h2 style="margin:0">제출 현황</h2><p style="color:var(--muted);font-size:14px">⏳ 구글 시트에서 전체 제출 현황을 불러오는 중...</p>`;
     try{
       const res=await fetch(SHEET_URL);
       const data=await res.json();
       if(!data.ok) throw new Error(data.error||"조회 실패");
       remoteDetails=data.details||[];
       const list=data.summary||[];
-      $("admin").innerHTML=`<h2 style="margin-top:0">제출 현황 (구글 시트 취합)</h2>
-       <p style="color:var(--muted);font-size:13px">전체 응시자 ${list.length}명의 실시간 취합 데이터입니다.</p>
-       <table><tr><th>이름</th><th>제출시각</th><th>점수</th><th>문항별</th></tr>
-       ${list.map(r=>`<tr><td>${esc(r.user)}</td><td>${esc(r.time)}</td><td>${r.score}점</td><td><small style="color:var(--muted)">${esc(r.qScores||"")}</small></td></tr>`).join("")||"<tr><td colspan=4>제출 내역이 없습니다</td></tr>"}</table>
-       <button onclick="csv()">CSV 내보내기</button>
-       <button class="sub" onclick="showAdmin()">새로고침</button>
-       <button class="sub" onclick="location.reload()">돌아가기</button>`;
+      $("admin").innerHTML=`
+        <h2 style="margin:0">제출 현황 <span class="cat" style="vertical-align:middle;margin-left:6px">구글 시트 실시간 취합</span></h2>
+        <p style="color:var(--muted);font-size:13.5px;margin:4px 0 0">전체 응시자의 취합 결과입니다.</p>
+        ${renderKpi(list)}
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>이름 / 사번</th><th>제출시각</th><th>총점</th><th>문항별 점수</th></tr></thead>
+          <tbody>${list.map(r=>`<tr>
+            <td><b>${esc(r.user)}</b></td>
+            <td style="color:var(--muted)">${esc(r.time)}</td>
+            <td><span class="score-badge">${r.score}점</span></td>
+            <td><small style="color:var(--muted)">${esc(r.qScores||"")}</small></td>
+          </tr>`).join("")||`<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:28px">아직 제출 내역이 없습니다.</td></tr>`}</tbody>
+        </table></div>
+        <div class="btn-row" style="justify-content:flex-start">
+          <button onclick="csv()">CSV 내보내기</button>
+          <button class="sub" onclick="showAdmin()">새로고침</button>
+          <button class="sub" onclick="location.reload()">돌아가기</button>
+        </div>`;
       return;
     }catch(err){
-      notice=`<p style="color:var(--ng);font-size:13px">구글 시트 조회 실패: ${esc(err.message)} (로컬 데이터로 표시합니다)</p>`;
+      notice=`<p style="color:var(--ng);font-size:13.5px;margin:4px 0 0">구글 시트 조회 실패: ${esc(err.message)} (로컬 데이터로 표시합니다)</p>`;
     }
   }
+
   const all=store();
-  $("admin").innerHTML=`<h2 style="margin-top:0">제출 현황</h2>${notice}
-   <table><tr><th>이름</th><th>제출시각</th><th>점수</th></tr>
-   ${all.map(r=>`<tr><td>${esc(r.user)}</td><td>${esc(r.time)}</td><td>${r.score}점</td></tr>`).join("")||"<tr><td colspan=3>제출 내역이 없습니다</td></tr>"}</table>
-   <button onclick="csv()">CSV 내보내기</button><button class="sub" onclick="location.reload()">돌아가기</button>`;
+  $("admin").innerHTML=`
+    <h2 style="margin:0">제출 현황</h2>${notice}
+    ${renderKpi(all)}
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>이름 / 사번</th><th>제출시각</th><th>총점</th></tr></thead>
+      <tbody>${all.map(r=>`<tr>
+        <td><b>${esc(r.user)}</b></td>
+        <td style="color:var(--muted)">${esc(r.time)}</td>
+        <td><span class="score-badge">${r.score}점</span></td>
+      </tr>`).join("")||`<tr><td colspan="3" style="text-align:center;color:var(--muted);padding:28px">아직 제출 내역이 없습니다.</td></tr>`}</tbody>
+    </table></div>
+    <div class="btn-row" style="justify-content:flex-start">
+      <button onclick="csv()">CSV 내보내기</button>
+      <button class="sub" onclick="location.reload()">돌아가기</button>
+    </div>`;
 }
+
 function csv(){
   const rows=[["이름","제출시각","문항","선택유형","설명","문항점수(0~1)"]];
   if(remoteDetails){
     remoteDetails.forEach(it=>rows.push([it.user,it.time,it.q,it.selText,String(it.desc||"").replace(/\n/g," "),it.point]));
   }else{
-    store().forEach(r=>r.items.forEach(it=>rows.push([r.user,r.time,it.q,it.sel.map(s=>TYPES[s]).join("/"),it.desc.replace(/\n/g," "),it.point])));
+    store().forEach(r=>r.items.forEach(it=>rows.push([r.user,r.time,it.q,it.sel.map(typeLabel).join(" / "),it.desc.replace(/\n/g," "),it.point])));
   }
   const text="\uFEFF"+rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(",")).join("\n");
   const a=document.createElement("a");
