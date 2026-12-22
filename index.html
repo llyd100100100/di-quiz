@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DI 위반사항 퀴즈</title>
+<style>
+  :root{--navy:#0f2a4a;--blue:#2563eb;--blue2:#1d4ed8;--bg:#f1f5f9;--card:#fff;--line:#e2e8f0;--muted:#64748b;--ok:#16a34a;--ng:#dc2626;--warn:#d97706}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Pretendard","Segoe UI","Malgun Gothic",sans-serif;background:var(--bg);color:#0f172a;line-height:1.55}
+  header{background:linear-gradient(135deg,#0f2a4a,#1e4e8c);color:#fff;padding:22px 24px;position:sticky;top:0;z-index:10;box-shadow:0 2px 12px #0003}
+  .hwrap{max-width:920px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:16px}
+  header h1{margin:0;font-size:19px;letter-spacing:-.3px}
+  header small{opacity:.75;font-weight:400;display:block;font-size:12px;margin-top:2px}
+  .prog{flex:1;max-width:260px;height:8px;background:#ffffff30;border-radius:99px;overflow:hidden;display:none}
+  .prog i{display:block;height:100%;width:0;background:#60a5fa;transition:width .3s}
+  main{max-width:920px;margin:28px auto;padding:0 16px 60px}
+  .card{background:var(--card);border-radius:16px;padding:24px;margin-bottom:22px;box-shadow:0 4px 18px #0f172a0f;border:1px solid var(--line)}
+  .hero{text-align:center;padding:40px 24px}
+  .hero h2{margin:0 0 8px;font-size:26px}
+  .hero p{color:var(--muted);margin:0 0 22px}
+  input[type=text]{width:100%;max-width:340px;padding:13px 16px;border:1.5px solid var(--line);border-radius:12px;font:inherit;transition:.2s}
+  input[type=text]:focus,textarea:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 4px #2563eb22}
+  textarea{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;font:inherit;resize:vertical;transition:.2s}
+  button{background:var(--blue);color:#fff;border:0;padding:13px 26px;border-radius:12px;font:600 15px inherit;cursor:pointer;transition:.15s;margin:4px}
+  button:hover{background:var(--blue2);transform:translateY(-1px)}
+  button.sub{background:#e2e8f0;color:#334155}button.sub:hover{background:#cbd5e1}
+  .qhead{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+  .badge{background:var(--navy);color:#fff;border-radius:10px;padding:4px 12px;font-weight:700;font-size:13px}
+  .qhead h3{margin:0;font-size:17px}
+  .imgbox{background:#0f172a;border-radius:12px;overflow:hidden;cursor:zoom-in;margin:6px 0 16px}
+  .imgbox img{width:100%;display:block;max-height:480px;object-fit:contain}
+  .lbl{font-weight:700;font-size:14px;margin:14px 0 8px;display:block}
+  .lbl span{font-weight:400;color:var(--muted);font-size:12px;margin-left:6px}
+  .opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+  .opts label{position:relative;display:block;cursor:pointer}
+  .opts input{position:absolute;opacity:0}
+  .opts span{display:block;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;font-size:14px;background:#f8fafc;transition:.15s}
+  .opts label:hover span{border-color:#93c5fd}
+  .opts input:checked+span{background:#dbeafe;border-color:var(--blue);color:#1e3a8a;font-weight:600}
+  .opts input:disabled+span{cursor:default}
+  .opts .right span{background:#dcfce7;border-color:var(--ok);color:#166534}
+  .opts .miss span{background:#fef3c7;border-color:var(--warn);border-style:dashed}
+  .opts .wrong span{background:#fee2e2;border-color:var(--ng);color:#991b1b}
+  .result{margin-top:16px;padding:14px 16px;border-radius:12px;background:#f8fafc;border-left:5px solid var(--blue);font-size:14px}
+  .tag{display:inline-block;padding:2px 10px;border-radius:99px;font-weight:700;font-size:12px;color:#fff;margin-right:6px}
+  .tag.ok{background:var(--ok)}.tag.part{background:var(--warn)}.tag.ng{background:var(--ng)}
+  .score{text-align:center}
+  .score .big{font-size:56px;font-weight:800;color:var(--blue);line-height:1}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0}
+  th{background:#f1f5f9;text-align:left}
+  td,th{padding:10px 12px;border-bottom:1px solid var(--line)}
+  .hidden{display:none}
+  .zoom{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:50;cursor:zoom-out}
+  .zoom img{max-width:95vw;max-height:95vh;border-radius:8px}
+</style>
+</head>
+<body>
+<header><div class="hwrap">
+  <h1>DI 위반사항 퀴즈<small>Data Integrity · ALCOA+</small></h1>
+  <div class="prog" id="prog"><i id="bar"></i></div>
+</div></header>
+
+<main>
+  <div id="start" class="card hero">
+    <h2>🔍 위반 사항을 찾아보세요</h2>
+    <p>이미지를 보고 해당되는 ALCOA+ 위반 유형을 모두 고른 뒤, 위반 내용을 적어 제출합니다.</p>
+    <input type="text" id="name" placeholder="이름 / 사번"><br><br>
+    <button onclick="begin()">퀴즈 시작</button>
+    <button class="sub" onclick="showAdmin()">제출 현황</button>
+  </div>
+  <div id="quiz" class="hidden"></div>
+  <div id="final" class="card score hidden"></div>
+  <div id="admin" class="card hidden"></div>
+</main>
+<div class="zoom" id="zoom" onclick="this.style.display='none'"><img id="zimg"></div>
+
+<script>
+/* ===== 설정 ===== */
+const TYPES = ["Attributable (귀속성)","Legible (판독성)","Contemporaneous (동시성)","Original (원본성)",
+               "Accurate (정확성)","Complete (완전성)","Consistent (일관성)","Enduring (보존성)","Available (접근성)"];
+
+/* 문제 추가: img 경로, answer(TYPES 인덱스), explain(해설) */
+const QUESTIONS = [
+ { title:"저울 교정 기록지", img:"img/q1.webp", answer:[0,1,2,3,4,5,7],
+   explain:`<b>① 04-Mar 행 – 부적절한 정정</b>: 수정테이프·덧칠로 원본값을 가렸고, 사유·이니셜·일자 없이 옆 칸에 10.02 g 기재 → 원본성·판독성·귀속성·동시성 위반<br>
+            <b>② 같은 행 – 판정/검토 누락</b>: 허용기준(±0.01 g) 이탈인데 Pass/Fail 없음, 검토자 서명 공란 → 완전성·정확성 위반<br>
+            <b>③ 우측 상단 포스트잇 9.85 g</b>: 비공식 매체에 임시 기록 → 원본성·보존성·동시성 위반` },
+ { title:"HPLC 분석 시스템 (전자기록)", img:"img/q2.webp", answer:[0,5,7],
+   explain:`<b>공용 계정(QC_SHARED)</b>: 개인 식별 불가 → 귀속성 위반<br>
+            <b>모니터에 붙은 ID/PW 포스트잇</b>: 계정 공유·보안 통제 부재 → 귀속성 위반<br>
+            <b>Audit Trail: OFF</b>: 변경 이력이 남지 않음 → 완전성 위반<br>
+            <b>PC에 꽂힌 USB</b>: 통제되지 않은 이동식 매체 → 보존성 위험` },
+ { title:"QC 보고서 vs 폐기된 원시 데이터", img:"img/q3.webp", answer:[3,5,6,4],
+   explain:`<b>책상 위 보고서</b>: LOT-2026-089가 PASS로 기재됨<br>
+            <b>쓰레기통의 Batch Report / 메모</b>: 같은 LOT가 FAIL(OOS), Assay 91.2%로 기록되어 있는데 폐기됨<br>
+            → OOS 결과를 폐기·은폐하고 PASS 보고서를 작성(데이터 조작/테스팅 인투 컴플라이언스 의심)<br>
+            · 원본성: 원시 데이터(FAIL 기록)가 폐기됨<br>
+            · 완전성: OOS 결과가 보고서에서 누락됨<br>
+            · 일관성: 보고서 간 결과가 상충함<br>
+            · 정확성: PASS로 기재된 최종 결과가 실제 데이터와 다름` }
+];
+
+/* ===== 로직 ===== */
+let user="";
+const $ = id => document.getElementById(id);
+const store = () => JSON.parse(localStorage.getItem("di_results")||"[]");
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function zoom(src){$("zimg").src=src;$("zoom").style.display="flex"}
+
+function begin(){
+  user=$("name").value.trim();
+  if(!user){$("name").focus();$("name").style.borderColor="#dc2626";return}
+  $("start").classList.add("hidden");
+  $("quiz").classList.remove("hidden");
+  $("prog").style.display="block";
+  $("quiz").innerHTML = QUESTIONS.map((q,i)=>`
+    <div class="card" id="q${i}">
+      <div class="qhead"><span class="badge">Q${i+1} / ${QUESTIONS.length}</span><h3>${q.title}</h3></div>
+      <div class="imgbox" onclick="zoom('${q.img}')"><img src="${q.img}" alt="문제 이미지"></div>
+      <span class="lbl">위반 유형<span>해당되는 항목을 모두 선택</span></span>
+      <div class="opts">${TYPES.map((t,j)=>`<label id="o${i}_${j}"><input type="checkbox" name="q${i}" value="${j}" onchange="progress()"><span>${t}</span></label>`).join("")}</div>
+      <span class="lbl">위반 내용 설명</span>
+      <textarea id="d${i}" rows="3" placeholder="어떤 점이 왜 위반인지 적어주세요"></textarea>
+    </div>`).join("")
+    + `<div style="text-align:center"><button onclick="submitAll()">제출하기</button></div>`;
+  progress();
+}
+function progress(){
+  const done = QUESTIONS.filter((q,i)=>document.querySelector(`input[name=q${i}]:checked`)).length;
+  $("bar").style.width = (done/QUESTIONS.length*100)+"%";
+}
+
+/* 채점: 정답 선택 +1, 오답 선택 -1, 문항 만점=정답 수 (0점 미만 없음) */
+function submitAll(){
+  if(!confirm("제출하시겠습니까? 제출 후에는 수정할 수 없습니다.")) return;
+  let sum=0; const rec={user,time:new Date().toLocaleString("ko-KR"),items:[]};
+  QUESTIONS.forEach((q,i)=>{
+    const sel=[...document.querySelectorAll(`input[name=q${i}]:checked`)].map(e=>+e.value);
+    const hit=sel.filter(s=>q.answer.includes(s)).length, wrong=sel.length-hit;
+    const pt=Math.max(0,(hit-wrong)/q.answer.length); sum+=pt;
+    const cls = pt===1?"ok":pt>0?"part":"ng", txt = pt===1?"정답":pt>0?"부분 정답":"오답";
+    rec.items.push({q:q.title,sel,desc:$("d"+i).value,point:+pt.toFixed(2)});
+    TYPES.forEach((_,j)=>{
+      const lb=$(`o${i}_${j}`), picked=sel.includes(j), isAns=q.answer.includes(j);
+      lb.querySelector("input").disabled=true;
+      if(picked&&isAns) lb.classList.add("right"); else if(picked) lb.classList.add("wrong"); else if(isAns) lb.classList.add("miss");
+    });
+    $("d"+i).disabled=true;
+    $("q"+i).insertAdjacentHTML("beforeend",
+      `<div class="result"><span class="tag ${cls}">${txt}</span> 정답 ${hit}/${q.answer.length} · 오선택 ${wrong}<br><br>${q.explain}
+       <br><small style="color:#64748b">🟩 맞게 선택 · 🟥 잘못 선택 · 🟨 놓친 정답</small></div>`);
+  });
+  const pct=Math.round(sum/QUESTIONS.length*100); rec.score=pct;
+  const all=store(); all.push(rec); localStorage.setItem("di_results",JSON.stringify(all));
+  $("bar").style.width="100%";
+  $("final").classList.remove("hidden");
+  $("final").innerHTML=`<p style="color:var(--muted);margin:0">${esc(user)}님의 점수</p>
+    <div class="big">${pct}<small style="font-size:24px">점</small></div><br>
+    <button onclick="location.reload()">처음으로</button>`;
+  $("final").scrollIntoView({behavior:"smooth"});
+}
+
+function showAdmin(){
+  const all=store();
+  $("start").classList.add("hidden"); $("admin").classList.remove("hidden");
+  $("admin").innerHTML=`<h2 style="margin-top:0">제출 현황</h2><p style="color:var(--muted);font-size:13px">이 브라우저에 저장된 데이터입니다.</p>
+   <table><tr><th>이름</th><th>제출시각</th><th>점수</th></tr>
+   ${all.map(r=>`<tr><td>${esc(r.user)}</td><td>${esc(r.time)}</td><td>${r.score}점</td></tr>`).join("")||"<tr><td colspan=3>제출 내역이 없습니다</td></tr>"}</table>
+   <button onclick="csv()">CSV 내보내기</button><button class="sub" onclick="location.reload()">돌아가기</button>`;
+}
+function csv(){
+  const rows=[["이름","제출시각","문항","선택유형","설명","문항점수(0~1)"]];
+  store().forEach(r=>r.items.forEach(it=>rows.push([r.user,r.time,it.q,it.sel.map(s=>TYPES[s]).join("/"),it.desc.replace(/\n/g," "),it.point])));
+  const text="\uFEFF"+rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(",")).join("\n");
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([text],{type:"text/csv"}));
+  a.download="di_quiz_results.csv"; a.click();
+}
+</script>
+</body>
+</html>
