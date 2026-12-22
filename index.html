@@ -77,6 +77,9 @@
 
 <script>
 /* ===== 설정 ===== */
+/* Google Apps Script 웹 앱 URL을 아래에 붙여넣으세요 (비워두면 이 브라우저에만 저장됩니다) */
+const SHEET_URL = "";
+
 const TYPES = ["Attributable (귀속성)","Legible (판독성)","Contemporaneous (동시성)","Original (원본성)",
                "Accurate (정확성)","Complete (완전성)","Consistent (일관성)","Enduring (보존성)","Available (접근성)"];
 
@@ -102,7 +105,7 @@ const QUESTIONS = [
 ];
 
 /* ===== 로직 ===== */
-let user="";
+let user="", lastRec=null, remoteDetails=null;
 const $ = id => document.getElementById(id);
 const store = () => JSON.parse(localStorage.getItem("di_results")||"[]");
 const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -124,7 +127,7 @@ function begin(){
       <span class="lbl">위반 내용 설명</span>
       <textarea id="d${i}" rows="3" placeholder="어떤 점이 왜 위반인지 적어주세요"></textarea>
     </div>`).join("")
-    + `<div style="text-align:center"><button onclick="submitAll()">제출하기</button></div>`;
+    + `<div style="text-align:center"><button id="submitBtn" onclick="submitAll()">제출하기</button></div>`;
   progress();
 }
 function progress(){
@@ -132,16 +135,38 @@ function progress(){
   $("bar").style.width = (done/QUESTIONS.length*100)+"%";
 }
 
+async function sendToSheet(rec){
+  const el=$("syncStatus");
+  if(!SHEET_URL){
+    if(el) el.innerHTML=`<small style="color:var(--muted)">이 브라우저에만 저장됨 (구글 시트 URL 미설정)</small>`;
+    return;
+  }
+  if(el) el.innerHTML=`<small style="color:var(--blue)">⏳ 구글 시트에 저장 중...</small>`;
+  try{
+    const res=await fetch(SHEET_URL,{
+      method:"POST",
+      headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify(rec)
+    });
+    const data=await res.json();
+    if(!data.ok) throw new Error(data.error||"저장 실패");
+    if(el) el.innerHTML=`<small style="color:var(--ok);font-weight:600">✅ 구글 시트에 저장되었습니다.</small>`;
+  }catch(err){
+    if(el) el.innerHTML=`<small style="color:var(--ng)">⚠️ 구글 시트 전송 실패 (${esc(err.message)})</small> <button class="sub" style="padding:6px 12px;font-size:12px" onclick="sendToSheet(lastRec)">다시 전송</button>`;
+  }
+}
+
 /* 채점: 정답 선택 +1, 오답 선택 -1, 문항 만점=정답 수 (0점 미만 없음) */
 function submitAll(){
   if(!confirm("제출하시겠습니까? 제출 후에는 수정할 수 없습니다.")) return;
+  const btn=$("submitBtn"); if(btn){btn.disabled=true;btn.style.display="none";}
   let sum=0; const rec={user,time:new Date().toLocaleString("ko-KR"),items:[]};
   QUESTIONS.forEach((q,i)=>{
     const sel=[...document.querySelectorAll(`input[name=q${i}]:checked`)].map(e=>+e.value);
     const hit=sel.filter(s=>q.answer.includes(s)).length, wrong=sel.length-hit;
     const pt=Math.max(0,(hit-wrong)/q.answer.length); sum+=pt;
     const cls = pt===1?"ok":pt>0?"part":"ng", txt = pt===1?"정답":pt>0?"부분 정답":"오답";
-    rec.items.push({q:q.title,sel,desc:$("d"+i).value,point:+pt.toFixed(2)});
+    rec.items.push({q:q.title,sel,selText:sel.map(s=>TYPES[s]).join(" / "),desc:$("d"+i).value,point:+pt.toFixed(2)});
     TYPES.forEach((_,j)=>{
       const lb=$(`o${i}_${j}`), picked=sel.includes(j), isAns=q.answer.includes(j);
       lb.querySelector("input").disabled=true;
@@ -152,27 +177,55 @@ function submitAll(){
       `<div class="result"><span class="tag ${cls}">${txt}</span> 정답 ${hit}/${q.answer.length} · 오선택 ${wrong}<br><br>${q.explain}
        <br><small style="color:#64748b">🟩 맞게 선택 · 🟥 잘못 선택 · 🟨 놓친 정답</small></div>`);
   });
-  const pct=Math.round(sum/QUESTIONS.length*100); rec.score=pct;
+  const pct=Math.round(sum/QUESTIONS.length*100); rec.score=pct; lastRec=rec;
   const all=store(); all.push(rec); localStorage.setItem("di_results",JSON.stringify(all));
   $("bar").style.width="100%";
   $("final").classList.remove("hidden");
   $("final").innerHTML=`<p style="color:var(--muted);margin:0">${esc(user)}님의 점수</p>
-    <div class="big">${pct}<small style="font-size:24px">점</small></div><br>
+    <div class="big">${pct}<small style="font-size:24px">점</small></div>
+    <p id="syncStatus" style="margin:12px 0 18px"></p>
     <button onclick="location.reload()">처음으로</button>`;
   $("final").scrollIntoView({behavior:"smooth"});
+  sendToSheet(rec);
 }
 
-function showAdmin(){
-  const all=store();
+async function showAdmin(){
   $("start").classList.add("hidden"); $("admin").classList.remove("hidden");
-  $("admin").innerHTML=`<h2 style="margin-top:0">제출 현황</h2><p style="color:var(--muted);font-size:13px">이 브라우저에 저장된 데이터입니다.</p>
+  remoteDetails=null;
+  let notice=`<p style="color:var(--muted);font-size:13px">이 브라우저에 저장된 데이터입니다.</p>`;
+  if(SHEET_URL){
+    $("admin").innerHTML=`<h2 style="margin-top:0">제출 현황</h2><p style="color:var(--muted);font-size:13px">⏳ 구글 시트에서 전체 제출 현황을 불러오는 중...</p>`;
+    try{
+      const res=await fetch(SHEET_URL);
+      const data=await res.json();
+      if(!data.ok) throw new Error(data.error||"조회 실패");
+      remoteDetails=data.details||[];
+      const list=data.summary||[];
+      $("admin").innerHTML=`<h2 style="margin-top:0">제출 현황 (구글 시트 취합)</h2>
+       <p style="color:var(--muted);font-size:13px">전체 응시자 ${list.length}명의 실시간 취합 데이터입니다.</p>
+       <table><tr><th>이름</th><th>제출시각</th><th>점수</th><th>문항별</th></tr>
+       ${list.map(r=>`<tr><td>${esc(r.user)}</td><td>${esc(r.time)}</td><td>${r.score}점</td><td><small style="color:var(--muted)">${esc(r.qScores||"")}</small></td></tr>`).join("")||"<tr><td colspan=4>제출 내역이 없습니다</td></tr>"}</table>
+       <button onclick="csv()">CSV 내보내기</button>
+       <button class="sub" onclick="showAdmin()">새로고침</button>
+       <button class="sub" onclick="location.reload()">돌아가기</button>`;
+      return;
+    }catch(err){
+      notice=`<p style="color:var(--ng);font-size:13px">구글 시트 조회 실패: ${esc(err.message)} (로컬 데이터로 표시합니다)</p>`;
+    }
+  }
+  const all=store();
+  $("admin").innerHTML=`<h2 style="margin-top:0">제출 현황</h2>${notice}
    <table><tr><th>이름</th><th>제출시각</th><th>점수</th></tr>
    ${all.map(r=>`<tr><td>${esc(r.user)}</td><td>${esc(r.time)}</td><td>${r.score}점</td></tr>`).join("")||"<tr><td colspan=3>제출 내역이 없습니다</td></tr>"}</table>
    <button onclick="csv()">CSV 내보내기</button><button class="sub" onclick="location.reload()">돌아가기</button>`;
 }
 function csv(){
   const rows=[["이름","제출시각","문항","선택유형","설명","문항점수(0~1)"]];
-  store().forEach(r=>r.items.forEach(it=>rows.push([r.user,r.time,it.q,it.sel.map(s=>TYPES[s]).join("/"),it.desc.replace(/\n/g," "),it.point])));
+  if(remoteDetails){
+    remoteDetails.forEach(it=>rows.push([it.user,it.time,it.q,it.selText,String(it.desc||"").replace(/\n/g," "),it.point]));
+  }else{
+    store().forEach(r=>r.items.forEach(it=>rows.push([r.user,r.time,it.q,it.sel.map(s=>TYPES[s]).join("/"),it.desc.replace(/\n/g," "),it.point])));
+  }
   const text="\uFEFF"+rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(",")).join("\n");
   const a=document.createElement("a");
   a.href=URL.createObjectURL(new Blob([text],{type:"text/csv"}));
